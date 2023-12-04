@@ -1,0 +1,29 @@
+export TERM="xterm-256color"
+export EDITOR="vim"
+export HISTIGNORE="clear:history"
+#export BUILDKIT_PROGRESS=plain  # docker build should show output of commands
+# export PIPENV_VENV_IN_PROJECT=true  # create .venv in project directory
+# NB: PIPENV_VENV_IN_PROJECT must be unset to be disabled (not false or 0)
+export LC_ALL=C.UTF-8
+
+##############################################################################
+# Alias
+unalias rm rmi >/dev/null 2>/dev/null
+
+alias activate='source .venv/bin/activate'
+alias trash='trash-empty && rm -rf ~/.local/share/Trash/*'
+alias srsync='rsync -zavhr --progress --delete --exclude=.git/ --exclude=__pycache__/ --exclude=.venv/ --exclude=.idea/ --exclude=.vscode/'
+alias gitlg='git lg -$(($LINES/2))'
+alias psa='ps -efl --forest'
+alias pst='ps -eo tty,user,pri,pid,ppid,stime,etime,cmd --forest'
+alias h='history'
+alias grep='grep --colour=auto'
+alias ll='ls -laF --color=auto --group-directories-first'
+alias ls='ls --color=auto'
+alias tree='tree -CF --dirsfirst'
+alias inst='sudo apt-get -fy --show-progress install'
+#alias pyclean="find . | grep '/__pycache__$' | tee /dev/tty | xargs rm -rf"
+
+if [ -e ~/.bash_zsh_host_specific ]; then
+    source ~/.bash_zsh_host_specific
+fi

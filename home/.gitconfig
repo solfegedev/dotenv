@@ -1,0 +1,182 @@
+# You can also create a .gitattributes:
+#    * binary
+#    *.cs text eol=crlf
+#    *.py text eol=lf
+#
+[include]
+    path = ~/.gitconfig.local
+
+[core]
+	editor = code --wait
+    excludesfile = ~/.gitignore
+    filemode = false    # true = Change in file property __x is considered a change. (check .git/config)
+    logallrefupdates = true
+    symlinks = true     # false: treat symlinks as files (containing address of linked file)
+    ignorecase = true   # Windows can change filenames...
+    hideDotFiles = dotGitOnly
+
+# Auto Convert EOL
+#    true: convert LF to CRLF on checkout. Same as text=auto for all files, and eol=crlf
+#    input: convert CRLF to LF on commit (input to database), but no conversion on checkout (output to database)
+#    false: no auto conversion. See other option "eol"
+    autocrlf = input
+
+# EOL for files with text property, when autocrlf==false
+    eol = native        # can be: lf, crlf, native (native to the current platform)
+
+# Ensuring that EOL are preserved after checkin+checkout (with current autocrlf)
+#  false: allow without fixing
+#  true: fail checkins if a checkout would not restore the same EOL
+#  warn: warn about an irreversible conversions, but continue without prompting anyway (i.e. your mixed EOL will be fixed in an irreversible way)
+    safecrlf = warn
+
+# Define what a whitespace is (so we can ignore it if needed):
+#   Default ON:
+#     blank-at-eol : spaces at the end of a line
+#     blank-at-eof : blank lines at the end of a file
+#     space-before-tab : spaces before tabs at the beginning of a line
+#   Default OFF:
+#     indent-with-non-tab : lines that begin with spaces instead of tabs (and is controlled by the tabwidth option)
+#     tab-in-indent : tabs in the indentation portion of a line
+#     cr-at-eol : carriage returns at the end of lines
+    whitespace = blank-at-eol,blank-at-eof,space-before-tab  # warn in diff
+
+# Is file chmod rwx considered a change
+    filemode = false
+
+[init]
+    defaultBranch = master
+
+[push]
+    default = simple    # "git push" will only push the current branch
+[pull]
+    ff = only           # "git pull" will only do ff
+[status]
+    submoduleSummary = true   # Also show status in submodules
+[gc]
+    # gc can take a very long time
+	auto = 0
+
+[safe]
+    directory = *
+
+############################################################
+[apply]  # when applying patches
+    whitespace = warn     # on whitespace differences: warn or fix
+
+
+############################################################
+[alias]
+    # NB: --max-parents=1 can use wrong track, but --first-parent works better (with Bitbucket merge order)
+    # Use --pretty=oneline instead of --pretty=format for no-color
+    # lc: current branch's contributors. lg: all branches. lp: only current branch (ignore side-tracks / contributors)
+    #lc = log --graph --abbrev-commit --pretty=format:'%C(red)%h %C(yellow)%d%C(white) - %s - %C(green)(%cr) %C(blue)<%an>%C(reset)'
+    lc = log --graph --abbrev-commit --pretty=format:'%C(red)%h %C(yellow)%d%C(white) - %s - %C(green)(%ci) %C(blue)<%an>%C(reset)'
+    lg = lc --all
+    lp = lc --first-parent
+    #top = rev-parse --show-toplevel   ## just use :/ which means top level
+    co = checkout
+    st = status -sbu
+    #stuno = status -sb -uno
+
+    dt = difftool --find-renames
+    dtd = difftool --find-renames --gui --dir-diff
+    dtb = dt master...HEAD
+    dtdb = dtd master...HEAD
+    dl = diff --find-renames --name-status
+    #df = diff --find-renames --minimal --word-diff=color
+
+    cl = clean -fd :/
+    base = merge-base master HEAD
+    fm = !git fetch origin master:master && git fetch --all --prune
+    # Push current branch for first time
+    pu = push -u origin HEAD
+
+    # Reset submodule files to version selected by in parent repo
+    # --remote does git pull in each SM
+    smr = submodule update --init --recursive
+    smu = submodule update --remote --rebase
+
+    # Misc
+    fh = fetch --all --tags
+    ls = ls-tree -r --name-status HEAD
+    # show diffs on same line (including EOL)
+    df = diff --find-renames --minimal --word-diff=plain --word-diff-regex='.'
+    gr = grep --color=always --cached --full-name -nPI --heading
+
+
+############################################################
+[diff]
+    guitool = bc3_directory
+    tool = bc3             # NB: On linux, use bc3 even for beyond compare 4
+#   tool = vimdiff
+	submodule = log        # git diff acts on submodules too
+
+[difftool]
+    prompt = false   # do not prompt before each invocation of difftool
+
+[difftool "bc3_directory"]
+    trustExitCode = true
+    cmd = bcompare "$LOCAL" "$REMOTE" -expandall -lefttitle=original -righttitle=current
+
+[difftool "bc3"]
+    trustExitCode = true
+
+############################################################
+[merge]
+    tool = bc3
+
+[merge "patience"]          # merge strategy
+	driver = true
+
+[mergetool "bc3"]
+    trustExitCode = true
+
+############################################################
+[color]
+    ui = true
+    branch = true
+    diff = true
+    interactive = true
+    status = true
+# Linux$ colortest-8
+# Alternatively, git clone https://github.com/git/git and grep for color.grep
+# supported colors: black, red, green, yellow, blue, magenta, cyan, white
+# supported suffixes: bold, under, reverse
+[color "diff"]
+    plain = normal
+    meta = yellow reverse
+    frag = magenta reverse
+    old = red bold
+    new = green bold
+    commit = magenta
+    whitespace = blue reverse
+[color "branch"]
+    current = green
+    local = normal
+    remote = cyan
+    plain = normal
+[color "status"]
+    added = yellow
+    changed = red bold          ## working dir
+    header = normal
+    nobranch = cyan bold        ## might be garbage collected soon
+    untracked = blue            ##
+    updated = green             ## staged
+[color "grep"]
+    match = white bold
+    context = white
+    filename = cyan
+    function = green     # not tested
+    linenumber = blue bold
+    match = yellow reverse
+    selected = normal
+    separator = cyan
+[color "interactive"]
+    prompt = normal
+    header = normal
+    help = normal
+    error = normal
+
+
+############################################################

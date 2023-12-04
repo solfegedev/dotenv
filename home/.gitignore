@@ -1,0 +1,14 @@
+# Python byte code
+*.py[cod]
+__pycache__/
+
+# Visual studio
+*.suo
+*.vcxproj.user
+
+# PyCharm / vscode
+.idea/
+.vscode/
+
+# virtual environment
+.venv/
